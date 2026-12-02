@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECON QUEST | 経済指標RPGダッシュボード</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="crt-scanline"></div>
+  <header class="top-hud">
+    <div class="hud-title-row">
+      <div class="pixel-badge">LV.2026</div>
+      <h1>ECON QUEST <span class="sub">経済指標ワールドマップ</span></h1>
+    </div>
+    <p class="hud-desc">むずかしい経済指標をRPGのステータス・図鑑・クエストとして読み解く自分用ダッシュボード</p>
+    <div class="hud-status-bar">
+      <span id="last-updated">DATA SYNC: LOADING...</span>
+      <span id="quest-score">QUIZ EXP: 0 pt</span>
+    </div>
+    <nav class="category-tabs" id="category-tabs">
+      <button class="tab-btn active" data-cat="all">ALL 全指標</button>
+      <button class="tab-btn" data-cat="price">🔥 物価・インフレ</button>
+      <button class="tab-btn" data-cat="rate">⚡ 金利・マネー</button>
+      <button class="tab-btn" data-cat="fx">🌊 為替・海外</button>
+      <button class="tab-btn" data-cat="growth">🛡️ 景気・雇用</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="world-summary-box">
+      <div class="box-header">▶ 現在のワールド状況ログ（ざっくり要約）</div>
+      <div class="world-log-grid" id="world-log-grid"></div>
+    </section>
+
+    <section class="cards-grid" id="cards-grid"></section>
+  </main>
+
+  <!-- 詳細モーダル（RPG図鑑ビュー） -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-window" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-sprite" id="modal-sprite"></span>
+          <div>
+            <div class="modal-code" id="modal-code"></div>
+            <h2 id="modal-title"></h2>
+          </div>
+        </div>
+        <button class="close-btn" id="modal-close">✕ 閉じる</button>
+      </div>
+
+      <div class="modal-tabs" id="modal-tabs">
+        <button class="m-tab active" data-tab="overview">① 基本・相場感</button>
+        <button class="m-tab" data-tab="mechanism">② 仕組み・利害</button>
+        <button class="m-tab" data-tab="realtime">③ 直近・次の注目</button>
+        <button class="m-tab" data-tab="history">④ 歴史・行間・罠</button>
+        <button class="m-tab" data-tab="quiz">⑤ クイズ・Wiki</button>
+      </div>
+
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
