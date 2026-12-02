@@ -12,18 +12,42 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Extract and remove zip
         run: |
-          find . -iname "*.zip" | while read z; do
-            dir=$(dirname "$z")
-            unzip -o -O cp932 "$z" -d "$dir" || unzip -o "$z" -d "$dir"
-            rm "$z"
-          done
+          python3 -c "
+          import glob, zipfile, os
+
+          zips = glob.glob('**/*.zip', recursive=True) + glob.glob('**/*.ZIP', recursive=True)
+          print('Found zips:', zips)
+
+          for z in zips:
+              out_dir = os.path.dirname(z) or '.'
+              with zipfile.ZipFile(z, 'r') as zf:
+                  for info in zf.infolist():
+                      if info.is_dir():
+                          continue
+                      try:
+                          name = info.filename.encode('cp437').decode('cp932')
+                      except Exception:
+                          name = info.filename
+                      if name.startswith('.github/') or '__MACOSX' in name:
+                          continue
+                      target = os.path.join(out_dir, name)
+                      os.makedirs(os.path.dirname(target), exist_ok=True)
+                      with zf.open(info) as src, open(target, 'wb') as dst:
+                          dst.write(src.read())
+              os.remove(z)
+          "
       - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Extract zip archive" || exit 0
-          git push
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Extract zip archive"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
